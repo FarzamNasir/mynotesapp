@@ -1,5 +1,5 @@
 "use server";
-import { AsyncDatabase } from "promised-sqlite3";
+import { getDb } from "../db";
 import { redirect } from "next/navigation";
 
 export default async function updateUsername(formData) {
@@ -12,7 +12,7 @@ export default async function updateUsername(formData) {
     throw new Error("All fields are required");
   }
 
-  const db = await AsyncDatabase.open("./notes.db");
-  await db.run("UPDATE users SET name = ? WHERE id = ?", [username, id]);
+  const sql = getDb();
+  await sql`UPDATE users SET name = ${username} WHERE id = ${id}`;
   redirect("/");
 }

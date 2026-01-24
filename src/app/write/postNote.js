@@ -1,5 +1,5 @@
 "use server";
-import { AsyncDatabase } from "promised-sqlite3";
+import { getDb } from "../db";
 
 export default async function postNote(formData) {
   console.log("postNote called", formData);
@@ -12,9 +12,6 @@ export default async function postNote(formData) {
     throw new Error("All fields are required");
   }
 
-  const db = await AsyncDatabase.open("./notes.db");
-  await db.run(
-    "INSERT INTO notes (from_user, to_user, note) VALUES (?, ?, ?)",
-    [from, to, note]
-  );
+  const sql = getDb();
+  await sql`INSERT INTO notes (from_user, to_user, note) VALUES (${from}, ${to}, ${note})`;
 }

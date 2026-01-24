@@ -1,10 +1,9 @@
-import { AsyncDatabase } from "promised-sqlite3";
+import { getDb } from "../db";
 import postNote from "./postNote";
-
 export default async function Write() {
   async function getUsers() {
-    const db = await AsyncDatabase.open("./notes.db");
-    return db.all("SELECT * FROM users");
+    const sql = getDb();
+    return sql`SELECT * FROM users`;
   }
   const users = await getUsers();
 
