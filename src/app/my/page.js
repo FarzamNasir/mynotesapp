@@ -1,7 +1,14 @@
 import { getDb } from "../db";
+import { getSession } from "@/lib/auth";
+import { redirect } from "next/navigation";
 
-// this page assumes that you are logged in as user 1
 export default async function MyNotes() {
+  const session = await getSession();
+  
+  if (!session) {
+    redirect("/auth/sign-in");
+  }
+
   async function fetchNotes() {
     const sql = getDb();
     const fromPromise = sql`
@@ -9,14 +16,14 @@ export default async function MyNotes() {
       FROM notes n 
       JOIN users f ON f.id = n.from_user 
       JOIN users t ON t.id = n.to_user 
-      WHERE from_user = ${1}
+      WHERE from_user = ${session.id}
     `;
     const toPromise = sql`
       SELECT n.id as id, n.note as note, f.name as from_user, t.name as to_user 
       FROM notes n 
       JOIN users f ON f.id = n.from_user 
       JOIN users t ON t.id = n.to_user 
-      WHERE to_user = ${1}
+      WHERE to_user = ${session.id}
     `;
     const [from, to] = await Promise.all([fromPromise, toPromise]);
     return { from, to };
@@ -27,6 +34,7 @@ export default async function MyNotes() {
   return (
     <div>
       <h1>My Notes</h1>
+      <p>Logged in as: <strong>{session.name}</strong></p>
       <fieldset>
         <legend>Notes To You</legend>
         <table>
